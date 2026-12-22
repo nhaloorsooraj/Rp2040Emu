@@ -67,4 +67,4 @@ ADC voltages. `docs/manual/11-limitations.md` lists every remaining deviation an
 The boot ROM is a behavioural re-implementation; no Raspberry Pi ROM code is included.
 
 
-[!NOTE] Built with Claude Opus 5.5
+**Built with Claude Opus 5.5
