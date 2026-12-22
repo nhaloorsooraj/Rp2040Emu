@@ -1,0 +1,44 @@
+; PIO programs used by selftest.c
+
+; Returns the bitwise inverse of every word written to the TX FIFO.
+.program invert
+    pull block
+    mov isr, ~osr
+    push block
+
+; Square wave on the SET pin: 4 cycles high, 4 cycles low.
+.program sqwave
+.wrap_target
+    set pins, 1 [3]
+    set pins, 0 [3]
+.wrap
+
+; Echo a word, but only after raising IRQ 0 and waiting for the CPU to clear it.
+.program irqsig
+    pull block
+    mov isr, osr
+    irq wait 0
+    push block
+
+; Continuously samples 8 input pins (autopush every 32 bits).
+.program sample
+    in pins, 8
+
+; Population count using JMP !X, Y-- and !OSRE.
+.program popcnt
+    pull block
+    mov y, ~null
+loop:
+    out x, 1
+    jmp !x skip
+    jmp y-- skip
+skip:
+    jmp !osre loop
+    mov isr, ~y
+    push block
+
+; Side-set + delay: ws2812-like bit encoder, the CPU checks timing through edges.
+.program sidepulse
+.side_set 1 opt
+    pull block       side 0
+    out null, 32     side 1 [7]
